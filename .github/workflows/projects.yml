@@ -36,7 +36,7 @@ jobs:
         run: |
           git clone https://code.videolan.org/videolan/dav1d.git
           cd dav1d
-          git checkout 1.2.1
+          git checkout 1.5.5
       - name: Build dav1d
         run: |
           cd dav1d
