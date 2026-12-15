@@ -86,6 +86,7 @@ else
 fi
 
 EXEC "" ./test-vsdownload.sh
+EXEC "" ./test-fixinclude.sh
 
 for arch in x86 x64 arm arm64; do
     BIN="${1:-/opt/msvc}/bin/$arch/"

@@ -38,6 +38,15 @@ sub dodir($) {
       dodir("$dir/$i");
     } else {
       #print "FILE: $dir/$i\n";
+
+      # Leave UTF-16 files (e.g. the MFC .rc files in atlmfc/include) alone:
+      # this line based rewrite works on bytes and would corrupt them.
+      open(my $BomFh, "<:raw", "$dir/$i") or die("Can't read $dir/$i");
+      my $Bom = "";
+      read($BomFh, $Bom, 2);
+      close $BomFh;
+      next if($Bom eq "\xff\xfe" || $Bom eq "\xfe\xff");
+
       open FHIN,"$dir/$i" || die("Can't read $dir/$i");
       open FHOUT,">$dir/$i.out" || die("Can't write to $dir/$i.out");
 
