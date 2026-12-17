@@ -12,7 +12,7 @@ jobs:
     # Using a pinned version of Ubuntu here; this determines the version of
     # Wine that gets installed - the version of wine-mono that is installed
     # below depends on the host version of Wine.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Install prerequisites
         run: |
@@ -21,9 +21,9 @@ jobs:
           WINE=$(command -v wine64 || command -v wine || false)
           $WINE wineboot
           # Check https://gitlab.winehq.org/wine/wine/-/wikis/Wine-Mono#versions before updating the WINE package!
-          curl -s -L -O https://github.com/madewokherd/wine-mono/releases/download/wine-mono-8.1.0/wine-mono-8.1.0-x86.msi
-          $WINE msiexec /i wine-mono-8.1.0-x86.msi
-      - uses: actions/checkout@v6
+          curl -s -L -O https://github.com/wine-mono/wine-mono/releases/download/wine-mono-9.4.0/wine-mono-9.4.0-x86.msi
+          $WINE msiexec /i wine-mono-9.4.0-x86.msi
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           WDK_INSTALLERS=$(./wdk-download.sh --cache /var/tmp/msvc-wine "$WDK_INSTALLER_URL")
@@ -37,7 +37,7 @@ jobs:
       # the installed files aren't redistributable!
 
   test-msvc-wine-linux-arm:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     # Use a custom base container for providing wine; the base Wine package
     # in Ubuntu 24.04 is broken on aarch64, see
     # https://bugs.launchpad.net/ubuntu/+source/wine/+bug/2102681 and
@@ -51,7 +51,7 @@ jobs:
           sudo apt-get update && sudo apt-get install python3 msitools ca-certificates cmake ninja-build winbind meson
           WINE=$(command -v wine64 || command -v wine || false)
           $WINE wineboot
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           ./vsdownload.py --accept-license --dest $(pwd)/msvc
@@ -63,7 +63,7 @@ jobs:
       # the installed files aren't redistributable!
 
   test-msvc-wine-linux-arm-target-host-only:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     # Use a custom base container for providing wine; the base Wine package
     # in Ubuntu 24.04 is broken on aarch64, see
     # https://bugs.launchpad.net/ubuntu/+source/wine/+bug/2102681 and
@@ -77,7 +77,7 @@ jobs:
           sudo apt-get update && sudo apt-get install python3 msitools ca-certificates cmake ninja-build winbind meson
           WINE=$(command -v wine64 || command -v wine || false)
           $WINE wineboot
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           ./vsdownload.py --accept-license --architecture host --dest $(pwd)/msvc
@@ -98,7 +98,7 @@ jobs:
           brew install --cask josephalton/other-cask-tap/other-wine-stable
           WINE=$(command -v wine64 || command -v wine || false)
           $WINE wineboot
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           ./vsdownload.py --accept-license --dest $(pwd)/msvc
@@ -117,7 +117,7 @@ jobs:
     # the /winsysroot parameter. LLD also provides the same parameter since
     # version 15. (For versions 13 and 14, this parameter can still be used
     # for linking, as long as linking is done via Clang.)
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Install prerequisites
         run: |
@@ -130,7 +130,7 @@ jobs:
           if [ ! -e /usr/bin/lld-link ]; then
               sudo ln -s /usr/bin/lld /usr/bin/lld-link
           fi
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           ./vsdownload.py --accept-license --dest $(pwd)/msvc
@@ -144,7 +144,7 @@ jobs:
   test-docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Build the main msvc-wine docker image
         run: |
           docker build -t msvc-wine -f Dockerfile .
@@ -163,7 +163,7 @@ jobs:
       - name: Install prerequisites
         run: |
           choco upgrade --no-progress cmake
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           python vsdownload.py --accept-license --dest c:/msvc
@@ -174,7 +174,7 @@ jobs:
   test-vsdownload-windows-arm:
     runs-on: windows-11-arm
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           python vsdownload.py --accept-license --dest c:/msvc
@@ -185,7 +185,7 @@ jobs:
   test-vsdownload-windows-arm-target-host-only:
     runs-on: windows-11-arm
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC
         run: |
           python vsdownload.py --accept-license --architecture host --dest c:/msvc
@@ -202,7 +202,7 @@ jobs:
           sudo apt-get update && sudo apt-get install wine64 wine32 python3 msitools ca-certificates winbind
           WINE=$(command -v wine64 || command -v wine || false)
           $WINE wineboot
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Download MSVC 2017 latest
         run: |
           ./vsdownload.py --accept-license --dest $(pwd)/msvc --major 15
