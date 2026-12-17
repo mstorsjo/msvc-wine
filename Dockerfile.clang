@@ -2,10 +2,11 @@
 ARG BASE=msvc-wine
 FROM $BASE
 
-RUN apt-get update && \
-    apt-get install -y curl xz-utils && \
-    apt-get clean -y && \
-    rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt update && apt-get install -y \
+    curl \
+    xz-utils
 
 # Newer versions of Ubuntu also provide a new enough version of Clang/lld
 # to work with MSVC 2022 headers/libs, but clang-cl is only available with
