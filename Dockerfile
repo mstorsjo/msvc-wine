@@ -1,4 +1,5 @@
-FROM ubuntu:24.04
+# syntax=docker/dockerfile:1
+FROM ubuntu:24.04 AS base
 
 RUN apt-get update && \
     apt-get install -y wine64 python3 msitools ca-certificates && \
@@ -10,17 +11,14 @@ RUN apt-get update && \
 RUN $(command -v wine64 || command -v wine || false) wineboot --init && \
     while pgrep wineserver > /dev/null; do sleep 1; done
 
+COPY --link lowercase fixinclude install.sh vsdownload.py msvctricks.cpp /opt/msvc/
+COPY --link wrappers/* /opt/msvc/wrappers/
+COPY --link msvcenv-native.sh /opt/msvc/
+
 WORKDIR /opt/msvc
 
-COPY lowercase fixinclude install.sh vsdownload.py msvctricks.cpp ./
-COPY wrappers/* ./wrappers/
-
 RUN PYTHONUNBUFFERED=1 ./vsdownload.py --accept-license --dest /opt/msvc && \
-    ./install.sh /opt/msvc && \
-    rm lowercase fixinclude install.sh vsdownload.py && \
-    rm -rf wrappers
-
-COPY msvcenv-native.sh /opt/msvc
+    ./install.sh /opt/msvc
 
 # Later stages which actually uses MSVC can ideally start a persistent
 # wine server like this:
