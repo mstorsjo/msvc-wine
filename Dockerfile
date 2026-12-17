@@ -1,14 +1,16 @@
 # syntax=docker/dockerfile:1
-FROM ubuntu:24.04 AS base
+FROM ubuntu:26.04 AS base
 
 RUN rm -f /etc/apt/apt.conf.d/docker-clean; echo 'Binary::apt::APT::Keep-Downloaded-Packages "true";' > /etc/apt/apt.conf.d/keep-cache
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    apt update && apt-get install -y \
+    apt update && apt-get --no-install-recommends install -y \
     ca-certificates \
+    gnupg \
     msitools \
     python3 \
-    wine64
+    wget \
+    wine
 
 # Initialize the wine environment. Wait until the wineserver process has
 # exited before closing the session, to avoid corrupting the wine prefix.
